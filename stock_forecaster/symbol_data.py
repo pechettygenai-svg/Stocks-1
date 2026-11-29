@@ -128,6 +128,15 @@ def _info(symbol: str) -> dict[str, Any]:
     return _cached(("info", symbol), TTL["overview"], lambda: dict(_yf(symbol).info or {}))
 
 
+def _next_earnings(info: dict[str, Any]) -> str | None:
+    """Earliest earnings date not in the past. Yahoo's earningsTimestamp can be the last
+    report; earningsTimestampStart/End bracket the upcoming one."""
+    now = time.time() - 86400
+    keys = ("earningsTimestampStart", "earningsTimestamp", "earningsTimestampEnd")
+    upcoming = [t for t in (_num(info.get(k)) for k in keys) if t is not None and t >= now]
+    return _iso_epoch(min(upcoming)) if upcoming else None
+
+
 # --- sections -------------------------------------------------------------------------
 
 
@@ -168,7 +177,7 @@ def overview(symbol: str) -> dict[str, Any]:
             "volume": _num(info.get("volume")) or _num(info.get("regularMarketVolume")),
             "avg_volume": _num(info.get("averageVolume")),
             "shares_outstanding": _num(info.get("sharesOutstanding")),
-            "next_earnings": _iso_epoch(info.get("earningsTimestamp")),
+            "next_earnings": _next_earnings(info),
         },
         "profile": {
             "sector": _str(info.get("sector")),

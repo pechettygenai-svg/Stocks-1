@@ -126,6 +126,13 @@ def test_overview_has_quote_stats_and_history():
     assert len(d["history"]) == 260 and d["history"][0]["time"] == "2025-01-01"
 
 
+def test_next_earnings_skips_the_past_report():
+    past, soon = 1_000_000_000, 4_000_000_000
+    info = {"earningsTimestamp": past, "earningsTimestampStart": soon}
+    assert sd._next_earnings(info) == sd._iso_epoch(soon)
+    assert sd._next_earnings({"earningsTimestamp": past}) is None
+
+
 def test_unknown_symbol_is_unavailable_not_invented():
     d = get("/v1/symbol/NOPE/overview")
     assert d["status"] == "unavailable" and "no quote" in d["error"] and "price" not in d
