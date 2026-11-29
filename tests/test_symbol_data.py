@@ -133,6 +133,11 @@ def test_next_earnings_skips_the_past_report():
     assert sd._next_earnings({"earningsTimestamp": past}) is None
 
 
+def test_slash_share_class_is_normalized():
+    assert get("/v1/symbol/BRK/B/overview")["symbol"] == "BRK-B"
+    assert get("/v1/symbol/BRK%2FB/overview")["symbol"] == "BRK-B"
+
+
 def test_unknown_symbol_is_unavailable_not_invented():
     d = get("/v1/symbol/NOPE/overview")
     assert d["status"] == "unavailable" and "no quote" in d["error"] and "price" not in d

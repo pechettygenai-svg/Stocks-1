@@ -266,7 +266,7 @@ def ack_alert(alert_id: int, owner: Owner) -> dict[str, Any]:
     return {"id": alert_id, "acknowledged": True}
 
 
-@app.get("/v1/symbol/{ticker}/{section}")
+@app.get("/v1/symbol/{ticker:path}/{section}")  # path: share classes like BRK/B
 def get_symbol_section(
     ticker: str,
     section: Literal[
