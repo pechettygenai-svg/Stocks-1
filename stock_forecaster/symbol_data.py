@@ -224,6 +224,15 @@ def financials(symbol: str) -> dict[str, Any]:
     anchor = series.get("revenue") or series.get("net_income")
     if not anchor:
         raise LookupError("no annual figures in this company's XBRL filings")
+    currency = anchor[0]["unit"]
+    excluded: dict[str, str] = {}
+    for key in list(series):
+        unit = series[key][0]["unit"]
+        # EPS is per share ("USD/shares"); everything else must be in the anchor currency.
+        if unit != currency and not unit.startswith(currency + "/"):
+            excluded[key] = unit
+            del series[key]
+            concepts.pop(key, None)
     years = []
     for pt in anchor[:5]:
         row: dict[str, Any] = {
@@ -243,8 +252,9 @@ def financials(symbol: str) -> dict[str, Any]:
         "cik": cik,
         "company": _str(facts.get("entityName")),
         "taxonomy": taxonomy,
-        "currency": anchor[0]["unit"],
+        "currency": currency,
         "concepts": concepts,
+        "excluded_other_currency": excluded,
         "years": list(reversed(years)),
         "url": f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={cik}",
     }

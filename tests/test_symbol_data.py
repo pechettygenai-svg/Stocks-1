@@ -140,6 +140,19 @@ def test_financials_from_sec_by_period_end():
     assert d["years"][0]["net_income"] is None  # not reported for that year -> left empty
 
 
+def test_financials_drop_figures_in_another_currency(monkeypatch):
+    gaap = dict(FACTS["facts"]["us-gaap"])
+    capex = gaap["PaymentsToAcquirePropertyPlantAndEquipment"]["units"]["USD"]
+    gaap["PaymentsToAcquirePropertyPlantAndEquipment"] = {"units": {"EUR": capex}}
+    facts = {"facts": {"us-gaap": gaap}}
+    monkeypatch.setattr(sd, "_sec_json", lambda url: facts if "companyfacts" in url else _sec(url))
+    d = get("/v1/symbol/AAPL/financials")
+    last = d["years"][-1]
+    assert d["currency"] == "USD" and d["excluded_other_currency"] == {"capex": "EUR"}
+    assert "capex" not in last and last["free_cash_flow"] is None
+    assert last["operating_cash_flow"] == 120.0
+
+
 def test_filings_and_unknown_sec_symbol():
     d = get("/v1/symbol/AAPL/filings")
     f = d["filings"][0]
