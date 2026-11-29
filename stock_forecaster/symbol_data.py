@@ -588,6 +588,8 @@ def etfs(symbol: str, extra: list[str] | None = None) -> dict[str, Any]:
                     "rank": sorted(weights.values(), reverse=True).index(weights[want]) + 1,
                 }
             )
+    if not holders and len(unavailable) == len(candidates):
+        raise LookupError("no ETF holdings data from Yahoo Finance right now")
     holders.sort(key=lambda h: -h["weight_pct"])
     return {
         "source": YAHOO,

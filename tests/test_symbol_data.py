@@ -199,6 +199,12 @@ def test_etfs_holding_the_stock(monkeypatch):
     assert "XLK" in d["unavailable"] and "SCHD" in d["unavailable"] and "SPY" in d["checked"]
 
 
+def test_etfs_unavailable_when_no_fund_data_at_all(monkeypatch):
+    monkeypatch.setattr(sd, "POPULAR_ETFS", ["XLK"])
+    d = get("/v1/symbol/AAPL/etfs")
+    assert d["status"] == "unavailable" and "holders" not in d
+
+
 def test_results_are_cached(monkeypatch):
     calls = []
 
